@@ -1,0 +1,118 @@
+package bankqueue;
+import java.util.Scanner;
+
+class BankQueue {
+    private int size;
+    private String[] firstNames;
+    private Integer[] transactionTypes;
+    private Double[] transactionAmounts;
+    private int start;
+    private int end;
+
+    public BankQueue() {
+        this.size = 100;
+        this.firstNames = new String[size];
+        this.transactionTypes = new Integer[size];
+        this.transactionAmounts = new Double[size];
+        this.start = 0;
+        this.end = 0;
+    }
+    public boolean isEmpty() {
+        return start == end;
+    }
+
+    public boolean isFull() {
+        return end - start == size;
+    }
+    public void addToQueue(String firstName, int transactionType, double amount) {
+        if (isFull()) {
+            System.out.println("Queue is full. Cannot add new person.");
+            return;
+        }
+
+        int index = end % size;
+        firstNames[index] = firstName;
+        transactionTypes[index] = transactionType;
+        transactionAmounts[index] = amount;
+        end++;
+    }
+                                                                                                                                                                                                                                                                                                                                                                       //****
+    public void processNext() {
+        if (isEmpty()) {
+            System.out.println("There is no one in line.");
+            return;
+        }
+
+        int index = start % size;
+        System.out.println("Processing: " + firstNames[index] + ", Transaction Type: " + transactionTypes[index] + ", Amount: " + transactionAmounts[index]);
+        firstNames[index] = null;
+        transactionTypes[index] = null;
+        transactionAmounts[index] = null;
+        start++;
+    }
+    public void printQueue() {
+        if (isEmpty()) {
+            System.out.println("The line is empty.");
+            return;
+        }
+
+        double totalDeposits = 0.0;
+        double totalWithdrawals = 0.0;
+        for (int i = start; i < end; i++) {
+            int index = i % size;
+            String firstName = firstNames[index];
+            Integer transactionType = transactionTypes[index];
+            Double amount = transactionAmounts[index];
+            if (firstName != null) {
+                System.out.println("Name: " + firstName + ", Transaction Type: " + transactionType + ", Amount: " + amount);
+                if (transactionType == 1) {
+                    totalDeposits += amount;
+                } else if (transactionType == 2) {
+                    totalWithdrawals += amount;
+                }
+            }
+        }
+
+        System.out.println("Total Deposits: " + totalDeposits);
+        System.out.println("Total Withdrawals: " + totalWithdrawals);
+    }
+
+    public static void main(String[] args) {
+        BankQueue bankQueue = new BankQueue();
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\nBank Queue System:");
+            System.out.println("1. Add person to line");
+            System.out.println("2. Process next person in line");
+            System.out.println("3. Print all people in line");
+            System.out.println("4. Exit");
+            System.out.print("Enter your choice: ");
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    System.out.print("Enter first name: ");
+                    String firstName = scanner.nextLine();
+                    System.out.print("Enter transaction type (1 for deposit, 2 for withdrawal): ");
+                    int transactionType = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Enter transaction amount: ");
+                    double amount = Double.parseDouble(scanner.nextLine());
+                    bankQueue.addToQueue(firstName, transactionType, amount);
+                    break;
+                case "2":
+                    bankQueue.processNext();
+                    break;
+                case "3":
+                    bankQueue.printQueue();
+                    break;
+                case "4":
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+                    break;
+            }
+        }
+    }
+}
